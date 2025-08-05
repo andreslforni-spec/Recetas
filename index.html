@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planificador de Menús para Tres</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Animación para la aparición de elementos */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        /* Estilo para el botón de filtro activo */
+        .filter-btn-active {
+            background-color: #4f46e5 !important; /* indigo-600 */
+            color: white !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Vista Principal de la Lista de Recetas -->
+    <div id="main-view">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <header class="text-center mb-12">
+                <div class="flex justify-center items-center mb-4 text-gray-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M12 2a5 5 0 0 0-5 5v1.5a1.5 1.5 0 0 0 3 0V7a2 2 0 0 1 4 0v1.5a1.5 1.5 0 0 0 3 0V7a5 5 0 0 0-5-5z"></path><path d="M12 10c-5.52 0-10 2.24-10 5v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2c0-2.76-4.48-5-10-5z"></path></svg>
+                    <h1 class="text-4xl sm:text-5xl font-extrabold">Menú para Tres</h1>
+                </div>
+                <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
+                    Más de 50 recetas balanceadas y deliciosas. Elige una del menú o déjate sorprender con una sugerencia aleatoria.
+                </p>
+            </header>
+
+            <!-- Controles de Búsqueda y Filtro -->
+            <div class="sticky top-0 bg-gray-50/80 backdrop-blur-sm z-10 py-4 mb-8">
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                     <div class="relative w-full sm:w-auto">
+                        <input
+                            type="text"
+                            id="search-input"
+                            placeholder="Buscar receta..."
+                            class="pl-10 pr-4 py-2 border border-gray-300 rounded-full w-full sm:w-64 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                        />
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div id="category-filters" class="flex flex-wrap justify-center gap-2">
+                        <!-- Los botones de filtro se insertarán aquí -->
+                    </div>
+                </div>
+                 <div class="flex justify-center mt-4">
+                    <button 
+                        id="random-btn"
+                        class="flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-full text-white bg-green-600 hover:bg-green-700 transition-transform transform hover:scale-105 shadow-lg"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2 h-5 w-5"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+                        Sugerencia Aleatoria
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid de Recetas -->
+            <div id="recipe-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Las tarjetas de recetas se insertarán aquí -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Vista de Detalle de la Receta (inicialmente oculta) -->
+    <div id="detail-view" class="hidden">
+        <div class="max-w-5xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg animate-fade-in my-8">
+            <button 
+                id="back-btn"
+                class="flex items-center mb-6 text-sm font-medium text-indigo-600 hover:text-indigo-800 transition-colors duration-300"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2 h-5 w-5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Volver al menú
+            </button>
+            <div class="mb-6 pb-4 border-b border-gray-200">
+                <p id="detail-category" class="text-xs text-gray-500 uppercase tracking-wider"></p>
+                <h1 id="detail-name" class="text-3xl sm:text-4xl font-bold text-gray-800 mt-1"></h1>
+            </div>
+            
+            <div class="grid md:grid-cols-5 gap-8">
+                <div class="md:col-span-2">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-4">Ingredientes</h2>
+                    <ul id="detail-ingredients" class="list-disc list-inside space-y-2 text-gray-600">
+                        <!-- Los ingredientes se insertarán aquí -->
+                    </ul>
+                </div>
+                <div class="md:col-span-3">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-4">Preparación</h2>
+                    <div id="detail-instructions" class="prose prose-indigo max-w-none text-gray-600">
+                        <!-- Las instrucciones se insertarán aquí -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const recipesData = [
+            // Desayunos
+            { id: 1, name: "Avena con Frutas y Nueces", category: "Desayuno", ingredients: ["1.5 tazas de avena", "3 tazas de leche o agua", "3 plátanos en rodajas", "1/2 taza de nueces", "Miel o sirope de arce al gusto"], instructions: "1. Cocina la avena con la leche o agua. 2. Sirve en 3 boles. 3. Cubre con plátano, nueces y un chorrito de miel." },
+            { id: 2, name: "Tostadas de Aguacate y Huevo", category: "Desayuno", ingredients: ["6 rebanadas de pan integral", "3 aguacates maduros", "6 huevos", "Sal, pimienta y hojuelas de chile al gusto"], instructions: "1. Tuesta el pan. 2. Machaca los aguacates y úntalos en las tostadas. 3. Cocina los huevos (pochados o fritos) y colócalos sobre el aguacate. 4. Sazona al gusto." },
+            { id: 3, name: "Batido Verde Energético", category: "Desayuno", ingredients: ["3 tazas de espinacas frescas", "3 plátanos congelados", "1.5 tazas de leche de almendras", "3 cucharadas de semillas de chía", "3 cucharadas de proteína en polvo (opcional)"], instructions: "1. Mezcla todos los ingredientes en una licuadora hasta que esté suave. 2. Sirve inmediatamente en 3 vasos." },
+            { id: 4, name: "Yogur Griego con Bayas y Granola", category: "Desayuno", ingredients: ["3 tazas de yogur griego natural", "1.5 tazas de bayas mixtas (fresas, arándanos)", "1 taza de granola casera o comprada"], instructions: "1. Divide el yogur en 3 cuencos. 2. Cubre con las bayas y la granola. 3. Sirve frío." },
+            { id: 5, name: "Revuelto de Tofu con Verduras", category: "Desayuno", ingredients: ["900g de tofu firme, escurrido", "1 pimiento rojo picado", "1 cebolla picada", "3 tazas de champiñones en rodajas", "3 cucharaditas de cúrcuma", "Sal y pimienta"], instructions: "1. Desmenuza el tofu. 2. Saltea la cebolla, el pimiento y los champiñones. 3. Agrega el tofu y la cúrcuma, cocina por 5-7 minutos. 4. Sazona y sirve caliente." },
+            
+            // Almuerzos
+            { id: 6, name: "Ensalada César con Pollo a la Parrilla", category: "Almuerzo", ingredients: ["3 pechugas de pollo", "2 lechugas romanas grandes", "1 taza de crutones", "1/2 taza de queso parmesano rallado", "Aderezo César"], instructions: "1. Asa las pechugas de pollo y córtalas en tiras. 2. Lava y trocea la lechuga. 3. Mezcla la lechuga con el aderezo, el parmesano y los crutones. 4. Sirve con el pollo por encima." },
+            { id: 7, name: "Quinoa Bowl con Garbanzos y Verduras Asadas", category: "Almuerzo", ingredients: ["1.5 tazas de quinoa", "3 tazas de caldo de verduras", "1 lata de garbanzos, enjuagados", "3 tazas de brócoli", "2 zanahorias en rodajas", "Aceite de oliva, sal y pimienta"], instructions: "1. Cocina la quinoa en el caldo de verduras. 2. Asa el brócoli y las zanahorias con aceite de oliva, sal y pimienta. 3. Mezcla la quinoa cocida, los garbanzos y las verduras asadas en 3 boles." },
+            { id: 8, name: "Wraps de Pavo y Hummus", category: "Almuerzo", ingredients: ["6 tortillas de trigo integral", "1 taza de hummus", "450g de pechuga de pavo en lonchas", "2 tazas de espinacas frescas", "1 pepino en rodajas finas"], instructions: "1. Unta cada tortilla con hummus. 2. Coloca las lonchas de pavo, las espinacas y el pepino. 3. Enrolla firmemente y corta por la mitad si lo deseas." },
+            { id: 9, name: "Sopa de Lentejas y Verduras", category: "Almuerzo", ingredients: ["1.5 tazas de lentejas marrones", "6 tazas de caldo de verduras", "1 cebolla picada", "3 zanahorias en cubos", "3 tallos de apio picados", "Tomillo y laurel"], instructions: "1. Saltea la cebolla, zanahoria y apio. 2. Agrega las lentejas, el caldo y las hierbas. 3. Lleva a ebullición, luego reduce el fuego y cocina a fuego lento durante 45 minutos o hasta que las lentejas estén tiernas." },
+            { id: 10, name: "Pasta al Pesto con Tomates Cherry", category: "Almuerzo", ingredients: ["450g de pasta (fusilli o penne)", "1 taza de salsa pesto", "2 tazas de tomates cherry, cortados por la mitad", "Queso parmesano rallado para servir"], instructions: "1. Cocina la pasta según las instrucciones del paquete. 2. Escurre, reservando un poco de agua de la cocción. 3. Mezcla la pasta con el pesto y los tomates cherry (agrega agua de la cocción si es necesario). 4. Sirve con parmesano." },
+            { id: 11, name: "Tacos de Pescado con Salsa de Mango", category: "Almuerzo", ingredients: ["600g de filete de pescado blanco (tilapia o bacalao)", "12 tortillas de maíz pequeñas", "1 mango en cubitos", "1/2 cebolla morada picada", "1 jalapeño picado", "Jugo de 2 limas", "Repollo rallado"], instructions: "1. Cocina el pescado a la plancha y desmenúzalo. 2. Prepara la salsa mezclando mango, cebolla, jalapeño y jugo de lima. 3. Calienta las tortillas. 4. Rellena cada tortilla con pescado, repollo y salsa de mango." },
+            { id: 12, name: "Ensalada de Garbanzos Mediterránea", category: "Almuerzo", ingredients: ["2 latas de garbanzos, enjuagados", "1 pepino grande en cubos", "2 tazas de tomates cherry", "1 pimiento rojo en cubos", "1/2 taza de aceitunas Kalamata", "Queso feta desmenuzado", "Aderezo de limón y orégano"], instructions: "1. En un bol grande, combina garbanzos, pepino, tomates, pimiento y aceitunas. 2. Aliña con el aderezo de limón y orégano. 3. Espolvorea queso feta por encima antes de servir." },
+            { id: 13, name: "Buddha Bowl de Batata y Frijoles Negros", category: "Almuerzo", ingredients: ["3 batatas medianas, en cubos", "1 lata de frijoles negros, enjuagados", "1.5 tazas de arroz integral cocido", "3 tazas de col rizada (kale)", "Aderezo de tahini"], instructions: "1. Asa las batatas hasta que estén tiernas. 2. Masajea la col rizada con un poco de aceite de oliva. 3. Monta los boles con una base de arroz, y añade batatas, frijoles negros y col rizada. 4. Rocía con aderezo de tahini." },
+            { id: 14, name: "Sándwiches de Ensalada de Huevo", category: "Almuerzo", ingredients: ["9 huevos duros, picados", "3/4 taza de mayonesa o yogur griego", "3 cucharadas de apio picado", "3 cucharaditas de mostaza de Dijon", "12 rebanadas de pan", "Hojas de lechuga"], instructions: "1. Mezcla los huevos picados con la mayonesa, el apio y la mostaza. Sazona. 2. Unta la mezcla en 6 rebanadas de pan. 3. Cubre con lechuga y la otra rebanada de pan." },
+            { id: 15, name: "Curry Rápido de Garbanzos y Espinacas", category: "Almuerzo", ingredients: ["2 latas de garbanzos", "1 lata de leche de coco", "6 tazas de espinacas frescas", "1 cebolla picada", "3 dientes de ajo picados", "3 cucharaditas de curry en polvo", "Arroz para servir"], instructions: "1. Saltea la cebolla y el ajo. Añade el curry en polvo. 2. Incorpora los garbanzos y la leche de coco. Cocina a fuego lento 10 min. 3. Agrega las espinacas hasta que se ablanden. 4. Sirve sobre arroz." },
+
+            // Cenas
+            { id: 16, name: "Salmón al Horno con Espárragos y Limón", category: "Cena", ingredients: ["3 filetes de salmón (180g cada uno)", "2 manojos de espárragos", "3 limones", "Aceite de oliva, eneldo, sal y pimienta"], instructions: "1. Precalienta el horno a 200°C. 2. Coloca el salmón y los espárragos en una bandeja para hornear. 3. Rocía con aceite de oliva, jugo de limón, eneldo, sal y pimienta. 4. Hornea durante 15-20 minutos." },
+            { id: 17, name: "Pollo Asado con Patatas y Romero", category: "Cena", ingredients: ["6 muslos de pollo", "1 kg de patatas pequeñas, cortadas por la mitad", "3 cucharadas de aceite de oliva", "3 ramitas de romero fresco", "Sal y pimienta"], instructions: "1. Precalienta el horno a 200°C. 2. Mezcla las patatas con aceite, sal, pimienta y romero. Extiéndelas en una bandeja. 3. Sazona el pollo y colócalo sobre las patatas. 4. Hornea durante 45-55 minutos, hasta que el pollo esté dorado y las patatas tiernas." },
+            { id: 18, name: "Lasaña de Verduras", category: "Cena", ingredients: ["12 láminas de lasaña", "2 tazas de salsa de tomate", "1 berenjena en rodajas", "2 calabacines en rodajas", "3 tazas de queso ricotta", "2 tazas de queso mozzarella rallado"], instructions: "1. Asa o saltea las rodajas de berenjena y calabacín. 2. Monta la lasaña alternando capas de salsa, láminas de pasta, ricotta, verduras y mozzarella. 3. Hornea a 180°C durante 30-40 minutos." },
+            { id: 19, name: "Chili con Carne (o sin carne)", category: "Cena", ingredients: ["600g de carne picada (o lentejas/frijoles extra)", "2 latas de frijoles rojos", "1 lata de tomates triturados", "1 cebolla picada", "3 cucharadas de chile en polvo", "Arroz o tortillas para servir"], instructions: "1. Dora la carne (si la usas) y la cebolla. 2. Agrega los tomates, los frijoles y el chile en polvo. 3. Cocina a fuego lento durante al menos 1 hora. 4. Sirve con arroz, queso rallado o crema agria." },
+            { id: 20, name: "Fajitas de Pollo o Ternera", category: "Cena", ingredients: ["600g de pechuga de pollo o filete de ternera en tiras", "2 pimientos (diferentes colores) en tiras", "1 cebolla grande en tiras", "Sazonador para fajitas", "12 tortillas de trigo", "Guarniciones: guacamole, salsa, queso"], instructions: "1. Saltea el pollo o la ternera con el sazonador. 2. Agrega los pimientos y la cebolla y cocina hasta que estén tiernos pero crujientes. 3. Calienta las tortillas y sirve todo por separado para que cada uno monte su fajita." },
+            { id: 21, name: "Risotto de Champiñones", category: "Cena", ingredients: ["1.5 tazas de arroz Arborio", "6 tazas de caldo de pollo o verduras, caliente", "600g de champiñones en rodajas", "1 cebolla pequeña picada", "3/4 taza de vino blanco seco", "Queso parmesano rallado"], instructions: "1. Saltea los champiñones y resérvalos. 2. En la misma sartén, saltea la cebolla, añade el arroz y tuéstalo. 3. Vierte el vino y remueve hasta que se evapore. 4. Añade el caldo caliente, un cucharón a la vez, removiendo constantemente. 5. Cuando el arroz esté casi listo, incorpora los champiñones y el parmesano." },
+            { id: 22, name: "Albóndigas en Salsa de Tomate con Espaguetis", category: "Cena", ingredients: ["600g de carne picada", "1 huevo", "1/2 taza de pan rallado", "Ajo y perejil picado", "3 tazas de salsa de tomate casera", "450g de espaguetis"], instructions: "1. Mezcla la carne, huevo, pan rallado, ajo y perejil. Forma albóndigas. 2. Dora las albóndigas y luego cocínalas en la salsa de tomate a fuego lento. 3. Cocina los espaguetis y sírvelos con las albóndigas y la salsa." },
+            { id: 23, name: "Curry de Lentejas Rojas (Dal)", category: "Cena", ingredients: ["1.5 tazas de lentejas rojas", "6 tazas de agua o caldo", "1 cebolla picada", "3 dientes de ajo picados", "1 trozo de jengibre rallado", "Especias: cúrcuma, comino, cilantro", "Leche de coco (opcional)"], instructions: "1. Enjuaga las lentejas. 2. Saltea cebolla, ajo y jengibre. Añade las especias. 3. Agrega las lentejas y el agua/caldo. Cocina hasta que las lentejas se deshagan (20-25 min). 4. Añade un chorro de leche de coco al final si lo deseas. Sirve con arroz o pan naan." },
+            { id: 24, name: "Pizza Casera", category: "Cena", ingredients: ["Masa para 3 pizzas individuales", "1.5 tazas de salsa de tomate", "3 tazas de queso mozzarella rallado", "Ingredientes al gusto: pepperoni, champiñones, pimientos, aceitunas..."], instructions: "1. Precalienta el horno a la máxima temperatura. 2. Extiende la masa. 3. Cubre con salsa, queso y tus ingredientes favoritos. 4. Hornea hasta que la masa esté dorada y el queso burbujeante." },
+            { id: 25, name: "Pimientos Rellenos de Arroz y Carne", category: "Cena", ingredients: ["6 pimientos grandes", "450g de carne picada", "1.5 tazas de arroz cocido", "1 cebolla picada", "1 lata de tomates en cubos", "Queso para gratinar"], instructions: "1. Corta la parte superior de los pimientos y vacíalos. 2. Sofríe la cebolla y la carne. Mezcla con el arroz y los tomates. 3. Rellena los pimientos con la mezcla. 4. Hornéalos a 180°C durante 40-50 minutos. Cubre con queso los últimos 10 minutos." },
+            { id: 26, name: "Sopa de Fideos con Pollo", category: "Cena", ingredients: ["3 pechugas de pollo cocidas y desmenuzadas", "6 tazas de caldo de pollo", "3 zanahorias en rodajas", "3 tallos de apio picados", "1.5 tazas de fideos de huevo", "Perejil fresco"], instructions: "1. Lleva el caldo a ebullición. Añade zanahorias y apio, cocina 10 min. 2. Agrega los fideos y cocina según el paquete. 3. Incorpora el pollo desmenuzado y calienta todo. 4. Sirve con perejil fresco." },
+            { id: 27, name: "Guiso de Ternera Tradicional", category: "Cena", ingredients: ["750g de ternera para guisar, en cubos", "1 cebolla grande", "3 zanahorias", "1 kg de patatas", "1 taza de vino tinto", "3 tazas de caldo de carne", "Harina, aceite, sal, pimienta, laurel"], instructions: "1. Pasa los trozos de ternera por harina y dóralos en aceite. Reserva. 2. Sofríe la cebolla y las zanahorias. 3. Vuelve a poner la carne, añade el vino y deja que evapore el alcohol. 4. Agrega el caldo, laurel, sal y pimienta. Guisa a fuego lento por 1.5 horas. 5. Añade las patatas en trozos y cocina 30 min más." },
+            { id: 28, name: "Pad Thai de Camarones", category: "Cena", ingredients: ["300g de fideos de arro
